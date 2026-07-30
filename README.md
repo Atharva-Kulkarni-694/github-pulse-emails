@@ -47,8 +47,8 @@ Now, let's set up the project on your local machine.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/github-timeline.git
-cd github-timeline
+git clone https://github.com/Atharva-Kulkarni-694/github-pulse-emails.git
+cd github-pulse-email
 
 # 2. Create and activate a virtual environment (recommended)
 # On macOS/Linux
@@ -91,7 +91,7 @@ Open your web browser and navigate to http://127.0.0.1:5000 to see the applicati
 ## 📁 Project Structure
 
 ```
-github-timeline/
+github-pulse-emails/
 ├── .env                  # Stores secret keys and credentials (ignored by Git)
 ├── app.py                # Main Flask application logic, routes, and API calls
 ├── requirements.txt      # List of Python dependencies
