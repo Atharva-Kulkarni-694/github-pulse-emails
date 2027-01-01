@@ -1,0 +1,50 @@
+{% extends 'layout.html' %}
+{% from 'macros.html' import face %}
+{% block title %}Activity - GitHub Pulse{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="head">
+    <h1>What they did this week</h1>
+    <p>{% if next_at %}Your next digest is on {{ next_at }}.{% else %}Digest emails are off. <a href="{{ url_for('web.settings') }}">Turn them on</a>{% endif %}</p>
+  </div>
+  {% if feed.limited_until %}<p class="flash">GitHub’s hourly limit was reached, so some people are missing. Try again within the hour.</p>
+  {% elif feed.failed %}<p class="flash">{{ feed.failed|length }} {{ 'person' if feed.failed|length == 1 else 'people' }} could not be read just now: {{ feed.failed[:5]|join(', ') }}{{ ' and others' if feed.failed|length > 5 }}.</p>{% endif %}
+  <div class="columns">
+    <section aria-label="Activity">
+      <form class="filters" method="get">
+        <label>Type<select name="kind"><option value="">All types</option>{% for k, label in kinds.items() %}<option value="{{ k }}" {{ 'selected' if k == kind }}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Person<select name="person"><option value="">Everyone</option>{% for p in chosen %}<option {{ 'selected' if p.login|lower == person|lower }}>{{ p.login }}</option>{% endfor %}</select></label>
+        <button>Show</button>
+        {% if kind or person %}<a href="{{ url_for('web.dashboard') }}">Clear</a>{% endif %}
+      </form>
+      {% for day, lines in days %}
+      <h2>{{ day }}</h2>
+      <ul class="feed">
+        {% for x in lines %}
+        <li>{{ face(x.actor, x.avatar) }}
+          <p><a class="who" href="https://github.com/{{ x.actor }}" target="_blank" rel="noopener">{{ x.actor }}</a> {{ x.verb if x.times == 1 or x.kind != 'code' else 'pushed %d times to'|format(x.times) }} <a href="{{ x.link }}" target="_blank" rel="noopener">{{ x.repo }}</a>{% if x.detail %} <span class="detail">{{ x.detail }}</span>{% endif %}{% if x.times > 1 and x.kind != 'code' %} <span class="detail">({{ x.times }} times)</span>{% endif %}</p>
+          <time datetime="{{ x.at }}">{{ x.at|local }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="blank">
+        {% if not everyone %}<h2>You do not follow anyone yet</h2><p>Follow a few developers on GitHub, then come back.</p><a class="button" href="https://github.com/trending/developers" target="_blank" rel="noopener">Find developers</a>
+        {% elif kind or person %}<h2>Nothing matches these filters</h2><p>Try another type or person.</p>
+        {% else %}<h2>A quiet week</h2><p>No public activity from the people you follow in the last 8 days.</p>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    <aside aria-label="People you follow">
+      <h2>Following {{ everyone|length }}</h2>
+      {% if chosen|length >= limit and everyone|length - muted|length > limit %}<p class="muted">Activity is read for the first {{ limit }} people who are not muted.</p>{% endif %}
+      <ul class="people">
+        {% for p in everyone %}{% set off = p.login|lower in muted %}
+        <li class="{{ 'off' if off }}">{{ face(p.login, p.avatar_url, 32) }}<a href="{{ url_for('web.dashboard', person=p.login) }}">{{ p.login }}</a>
+          <form method="post" action="{{ url_for('web.mute') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="login" value="{{ p.login }}"><input type="hidden" name="on" value="{{ 0 if off else 1 }}"><button class="link" aria-label="{{ 'Unmute' if off else 'Mute' }} {{ p.login }}">{{ 'Unmute' if off else 'Mute' }}</button></form>
+        </li>{% endfor %}
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

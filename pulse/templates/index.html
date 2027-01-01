@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block title %}GitHub Pulse: an email about the developers you follow{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Know what the developers you follow are building</h1>
+    <p>One short email, every day or every week. It lists pushes, pull requests, releases, issues and stars from the people you follow on GitHub.</p>
+    {% if ready %}
+    <a class="button bright" id="connect" href="{{ url_for('web.login') }}">{{ 'Open the demo' if demo else 'Connect GitHub' }}</a>
+    {% else %}
+    <p class="flash">Setup is not finished. The owner of this site has to add the GitHub keys. The README explains how.</p>
+    {% endif %}
+  </div>
+  <figure>
+    <div class="letter">
+      <p class="subject">mira-codes and 2 others: 7 updates on GitHub</p>
+      <h2>mira-codes</h2>
+      <p>pushed 4 times to <b>tiny-router</b></p>
+      <p>released <b>tiny-router</b> v2.1.0</p>
+      <h2>dev-arjun</h2>
+      <p>opened a pull request in <b>openmaps/tiles</b></p>
+      <h2>lena-builds</h2>
+      <p>starred <b>home-sensors</b></p>
+    </div>
+    <figcaption>Example digest with made-up names</figcaption>
+  </figure>
+</section>
+<section class="steps">
+  <h2>How it works</h2>
+  <ol>
+    <li><h3>Connect GitHub</h3><p>The app can read your profile, your verified emails and who you follow. It cannot see private code or change anything.</p></li>
+    <li><h3>Choose what matters</h3><p>Pick the day, the hour and the types of activity. Mute anyone who is too busy.</p></li>
+    <li><h3>Read one email</h3><p>Repeated work is joined into one line. No activity means no email.</p></li>
+  </ol>
+  <p class="muted">You can stop emails with one click, and delete your account and data at any time.</p>
+</section>
+{% endblock %}

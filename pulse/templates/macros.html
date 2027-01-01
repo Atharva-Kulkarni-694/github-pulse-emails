@@ -1,0 +1,3 @@
+{% macro face(login, url, size=40) -%}
+{% if url %}<img class="face" src="{{ url }}{{ '&' if '?' in url else '?' }}s={{ size * 2 }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">{% else %}<span class="face" aria-hidden="true">{{ login[:1]|upper }}</span>{% endif %}
+{%- endmacro %}

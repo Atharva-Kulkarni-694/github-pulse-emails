@@ -1,0 +1,17 @@
+{% if total %}{{ total }} update{{ 's' if total != 1 }} from {{ people_count }} {{ 'people' if people_count != 1 else 'person' }}{% else %}Nothing new this time{% endif %} ({{ period }})
+{% for name, lines, more in people %}
+
+{{ name }}
+{% for x in lines %}- {{ x.verb if x.times == 1 or x.kind != 'code' else 'pushed %d times to'|format(x.times) }} {{ x.repo }}{{ ' ' ~ x.detail if x.detail }}
+  {{ x.link }}
+{% endfor %}{% if more > 0 %}- and {{ more }} more
+{% endif %}{% endfor %}{% if more_people %}
+
+{{ more_people }} more active. See everything: {{ base }}/dashboard
+{% endif %}{% if failed %}
+
+GitHub could not be read for: {{ failed[:5]|join(', ') }}
+{% endif %}
+
+Change settings: {{ base }}/settings
+Stop these emails: {{ unsubscribe }}

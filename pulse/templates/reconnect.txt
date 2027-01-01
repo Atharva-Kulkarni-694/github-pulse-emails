@@ -1,0 +1,6 @@
+Hello {{ login }},
+
+GitHub Pulse can no longer read your GitHub account, so digests have stopped. Your settings are kept.
+
+Connect again: {{ base }}/login
+Stop these emails: {{ unsubscribe }}

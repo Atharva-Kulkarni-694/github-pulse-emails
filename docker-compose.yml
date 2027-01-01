@@ -1,0 +1,16 @@
+# Two processes share one database: the website, and the worker that sends digests.
+services:
+  web:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["data:/data"]
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["flask", "worker"]
+    env_file: .env
+    volumes: ["data:/data"]
+    restart: unless-stopped
+volumes:
+  data:

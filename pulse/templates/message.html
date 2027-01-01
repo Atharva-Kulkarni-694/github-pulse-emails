@@ -1,0 +1,3 @@
+{% extends 'layout.html' %}
+{% block title %}{{ title }} - GitHub Pulse{% endblock %}
+{% block content %}<div class="page blank"><h1>{{ title }}</h1><p>{{ text }}</p>{% if connect %}<a class="button primary" id="connect" href="{{ url_for('web.login') }}">Connect GitHub</a>{% else %}<a class="button" href="{{ url_for('web.index') }}">Go to the start page</a>{% endif %}</div>{% endblock %}

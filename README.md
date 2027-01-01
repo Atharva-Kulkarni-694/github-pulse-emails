@@ -1,116 +1,86 @@
-# GitHub Timeline Updates
+# GitHub Pulse Emails
 
-A web application that allows you to connect your GitHub account and view a chronological timeline of public activity from the developers you follow.
+One short email, every day or every week, about what the developers you follow did on GitHub.
 
-![GitHub Timeline Updates](https://img.shields.io/badge/version-1.0.0-blue) ![Python](https://img.shields.io/badge/Python-3.8%2B-green) ![Flask](https://img.shields.io/badge/Flask-2.0%2B-lightgrey)
+## What it does
 
-## ✨ Core Features
+- **Digest emails.** Choose daily or weekly, the day, the hour, your time zone and your address.
+- **Less noise.** Five pushes to one branch become one line. Pick activity types and mute busy people.
+- **Activity page.** See the last 8 days and filter by type or person.
+- **Preview.** See your email before it is sent, or send yourself a sample.
+- **Easy to leave.** One click stops the emails. Another deletes the account and its data.
 
-- **Secure GitHub OAuth2 Authentication**: Connect your GitHub account safely. The application only requests read-only access to your public data and following list.
-- **Following List Display**: See a clean list of all the developers you currently follow on GitHub.
-- **Aggregated Activity Feed**: View a real-time, consolidated timeline of the most recent public activities (pushes, pull requests, issues, stars) from everyone you follow.
-- **Clean & Responsive UI**: A modern user interface built with Tailwind CSS that works seamlessly on both desktop and mobile devices.
+It reads public activity only. It cannot see private code or change anything on GitHub.
 
-## 🛠️ Technology Stack
+## Try it in two minutes
 
-- **Backend**: Python 3, Flask
-- **API Interaction**: Requests
-- **Frontend**: HTML, Tailwind CSS
-- **Environment Management**: python-dotenv
-
-## 🚀 Getting Started
-
-Follow these instructions to get a local copy of the project up and running.
-
-### Prerequisites
-
-- Python 3.8 or newer
-- pip (Python package installer)
-- A GitHub account
-
-### 1. Set Up Your GitHub OAuth App
-
-Before running the application, you need to register it with GitHub to get API credentials.
-
-1. Navigate to your GitHub Settings > Developer settings > OAuth Apps.
-2. Click "New OAuth App".
-3. Fill out the form with the following details:
-   - **Application name**: GitHub Timeline Updates (or any name you prefer)
-   - **Homepage URL**: http://127.0.0.1:5000
-   - **Authorization callback URL**: http://127.0.0.1:5000/github/callback
-4. Click "Register application".
-5. On the next page, copy your Client ID and generate a new Client Secret. You will need these in the next step.
-
-### 2. Installation & Configuration
-
-Now, let's set up the project on your local machine.
+Needs Python 3.11 or newer. Demo mode uses made-up people and sends no real email.
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/Atharva-Kulkarni-694/github-pulse-emails.git
-cd github-pulse-email
-
-# 2. Create and activate a virtual environment (recommended)
-# On macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
-
-# On Windows
-py -m venv venv
-venv\Scripts\activate
-
-# 3. Install the required packages
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# macOS, Linux: source .venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Create the environment file
-# Create a file named .env in the root directory and add your credentials
 ```
 
-Your `.env` file should look like this. Do not share this file or commit it to Git.
+Make a file named `.env` with this one line:
 
 ```env
-# Generate a random string for this using: python -c 'import secrets; print(secrets.token_hex(16))'
-FLASK_SECRET_KEY='YOUR_GENERATED_SECRET_KEY_HERE'
-
-# Paste the credentials from your GitHub OAuth App
-GITHUB_CLIENT_ID='YOUR_GITHUB_CLIENT_ID_HERE'
-GITHUB_CLIENT_SECRET='YOUR_GITHUB_CLIENT_SECRET_HERE'
+PULSE_DEMO=1
 ```
 
-### 3. Running the Application
+Then run `flask run` and open http://127.0.0.1:5000
 
-With everything configured, you can now start the Flask server.
+## Use it for real
+
+1. **Make a GitHub OAuth App.** On GitHub, open Settings, Developer settings, OAuth Apps, New OAuth App.
+   - Homepage URL: `http://127.0.0.1:5000`
+   - Authorization callback URL: `http://127.0.0.1:5000/github/callback`
+2. **Fill in the settings.** Copy `.env.example` to `.env`. Add the secret key, client ID and client secret. Remove `PULSE_DEMO`.
+3. **Add a mail server.** Fill in the `SMTP_` lines and `MAIL_FROM`. For Gmail, use `smtp.gmail.com`, port 587 and an app password. Until you do this, emails are saved in `instance/outbox`. You can open those files in a mail app.
+4. **Start two programs**, each in its own terminal:
 
 ```bash
-# Start the development server
-flask run
+flask run       # the website
+flask worker    # sends digests when they are due
 ```
 
-Open your web browser and navigate to http://127.0.0.1:5000 to see the application in action!
+If you prefer cron, run `flask send-digests` every 10 minutes in place of the worker.
 
-## 📁 Project Structure
+## Put it online
 
-```
-github-pulse-emails/
-├── .env                  # Stores secret keys and credentials (ignored by Git)
-├── app.py                # Main Flask application logic, routes, and API calls
-├── requirements.txt      # List of Python dependencies
-├── templates/
-│   ├── dashboard.html    # The user's main activity feed page
-│   ├── index.html        # The public landing page
-│   └── layout.html       # Base HTML template with header and footer
-└── README.md             # This file
+You need a server with a disk that keeps its files, because the data is in SQLite. Serverless hosts such as Vercel do not fit.
+
+```bash
+docker compose up -d --build
 ```
 
-## 🔮 Future Enhancements
+- Set `BASE_URL` to your real `https://` address. Change the callback URL in the GitHub OAuth App to match.
+- Put a proxy with HTTPS, such as Caddy or nginx, in front. Then set `TRUST_PROXY=1`.
+- Back up the `data` volume and your `FLASK_SECRET_KEY`.
 
-This project serves as a great foundation. Here are some ideas for future improvements:
+## How it works
 
-- **Email Digests**: Implement a background job (using Celery or APScheduler) to send daily or weekly email summaries of activity.
-- **Advanced Filtering**: Allow users to filter the timeline by event type (e.g., only show commits) or by specific users.
-- **Database Integration**: Store user data and preferences in a database like PostgreSQL or SQLite for persistence.
-- **Real-time Updates**: Use WebSockets to push new events to the dashboard in real-time without needing a page refresh.
+```
+pulse/github.py      asks GitHub, with time limits, retries and clear errors
+pulse/events.py      turns events into short lines
+pulse/feed.py        collects activity, with a shared cache
+pulse/digest.py      builds one email
+pulse/scheduler.py   decides what is due, sends it once, retries failures
+pulse/mailer.py      sends by SMTP, or saves to a folder
+pulse/db.py          SQLite; GitHub tokens are encrypted
+pulse/web.py         pages and forms
+pulse/demo.py        made-up data for demo mode
+tests/               run with: pip install -r requirements-dev.txt && pytest
+```
 
-## 📜 License
+## Limits to know about
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+- GitHub no longer shares commit counts in this data, so emails say "pushed to", not "pushed 3 commits".
+- Activity is read for the first 100 people who are not muted. Change this with `FOLLOW_LIMIT`.
+- GitHub keeps at most 300 recent events per person. A very active person may lose some in a weekly digest.
+- SQLite suits one server. Many thousands of users would need PostgreSQL and a job queue.
+
+## Licence
+
+The first version named the MIT licence but had no LICENSE file. The project owner should add one before sharing it.

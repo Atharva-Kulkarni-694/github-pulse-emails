@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>GitHub Pulse</title></head>
+<body style="margin:0;background:#f3eef8;color:#1f1529;font:16px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">
+<tr><td style="background:#3b1d5e;color:#ffffff;padding:24px 26px"><div style="font-size:22px;font-weight:bold;line-height:1.25">{% if total %}{{ total }} update{{ 's' if total != 1 }} from {{ people_count }} {{ 'people' if people_count != 1 else 'person' }}{% else %}Nothing new this time{% endif %}</div><div style="color:#d9cbe8;padding-top:4px">{{ period }}, for {{ login }}{{ '. This is a sample.' if sample }}</div></td></tr>
+{% for name, lines, more in people %}
+<tr><td style="padding:20px 26px 4px"><a href="https://github.com/{{ name }}" style="color:#1f1529;font-size:18px;font-weight:bold;text-decoration:none">{{ name }}</a>
+{% for x in lines %}<div style="padding:5px 0">{{ x.verb if x.times == 1 or x.kind != 'code' else 'pushed %d times to'|format(x.times) }} <a href="{{ x.link }}" style="color:#6b2fb3">{{ x.repo }}</a>{% if x.detail %} <span style="color:#62566e">{{ x.detail }}</span>{% endif %}{% if x.times > 1 and x.kind != 'code' %} <span style="color:#62566e">({{ x.times }} times)</span>{% endif %}</div>{% endfor %}
+{% if more > 0 %}<div style="padding:5px 0;color:#62566e">and {{ more }} more</div>{% endif %}</td></tr>
+{% else %}<tr><td style="padding:22px 26px">No activity matched your settings. In a real digest this means no email is sent.</td></tr>{% endfor %}
+{% if more_people %}<tr><td style="padding:14px 26px;color:#62566e">{{ more_people }} more {{ 'people were' if more_people != 1 else 'person was' }} active. <a href="{{ base }}/dashboard" style="color:#6b2fb3">See everything</a></td></tr>{% endif %}
+{% if failed %}<tr><td style="padding:14px 26px;color:#62566e">GitHub could not be read for: {{ failed[:5]|join(', ') }}{{ ' and others' if failed|length > 5 }}.</td></tr>{% endif %}
+<tr><td style="padding:22px 26px;color:#62566e;font-size:14px;border-top:1px solid #e5dcef">You get this because you turned on GitHub Pulse digests.<br><a href="{{ base }}/settings" style="color:#6b2fb3">Change settings</a> or <a href="{{ unsubscribe }}" style="color:#6b2fb3">stop these emails</a></td></tr>
+</table></td></tr></table>
+</body></html>
